@@ -1,6 +1,6 @@
 # Economia e persistência
 
-Este documento descreve o comportamento da aplicação atual. Para a jornada e os cenários, consulte o [README](../README.md) e [Evolução dos espaços](garagem.md).
+As informações de créditos e prêmios estão temporariamente ocultas na interface. Este documento registra o comportamento interno mantido para preservar os dados existentes. Para a jornada e os cenários, consulte o [README](../README.md) e [Evolução dos espaços](garagem.md).
 
 ## Tentativas
 
@@ -32,7 +32,7 @@ Na migração do progresso anterior, missões já concluídas foram preservadas 
 
 A interface de personalização está temporariamente retirada. O catálogo e os dados de compras anteriores permanecem no código e no armazenamento, mas não é possível comprar ou selecionar itens pela interface atual.
 
-**Testar percurso** cria um estado temporário com 1.500 créditos fictícios e missões simuladas. Ele não grava no progresso, no saldo ou no código real e é descartado ao sair do teste ou recarregar. O indicador de saldo no topo continua mostrando o saldo real. A execução de código é desabilitada durante a simulação.
+**Testar percurso** cria um estado temporário com 1.500 créditos fictícios e missões simuladas. Ele não grava no progresso, no saldo ou no código real e é descartado ao sair do teste ou recarregar. O saldo não é exibido na interface. A execução de código é desabilitada durante a simulação.
 
 ## Verificação
 

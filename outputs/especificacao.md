@@ -19,7 +19,8 @@ O uso atual é pessoal, individual e no navegador. O público já conhece lógic
 - 44 missões distribuídas em cinco fases sequenciais. Uma missão posterior só é liberada após a aprovação da anterior. As concluídas podem ser revisitadas.
 - Cinco espaços visuais: garagem, sala alugada, galpão, Campus Ipê e Torre Órbita. A evolução acompanha missões aprovadas.
 - Miniatura do interior atual durante a rolagem e comemoração quando os testes passam.
-- Tentativas e créditos fictícios. O prêmio é pago uma vez por missão, na primeira aprovação.
+- As informações sobre créditos estão temporariamente ocultas na interface; os dados já salvos continuam preservados.
+- Modo de exploração para acessar e executar qualquer missão com código e conclusões temporários, separados do progresso real.
 - Simulação visual separada do progresso real.
 - Persistência local do progresso e do código no navegador.
 
@@ -49,7 +50,7 @@ A garagem e a sala mudam de imagem a cada missão. Os demais espaços mudam a ca
 2. As missões aparecem em ordem, com a próxima disponível e as seguintes bloqueadas.
 3. O estudante consegue acessar a explicação e editar a função da missão disponível.
 4. Ao executar, os casos são avaliados e o resultado é exibido. A saída atual aparece quando o serviço a fornece.
-5. Uma aprovação libera a próxima missão e paga o prêmio aplicável uma única vez.
+5. No percurso normal, uma aprovação libera a próxima missão. Na exploração, todas podem ser acessadas sem alterar o percurso real.
 6. A evolução visual e o endereço correspondem às missões concluídas.
 7. O progresso e o código persistem no mesmo navegador e origem.
 8. O modo de teste pode percorrer os espaços sem gravar no progresso real.

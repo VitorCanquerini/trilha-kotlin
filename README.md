@@ -28,7 +28,7 @@ A página carrega o Kotlin Playground da JetBrains e precisa de internet para di
 
 São 44 missões sequenciais, apresentadas como nível fácil na aplicação. Alguns padrões das fases finais exigem mais raciocínio; a classificação ainda não foi calibrada contra entrevistas reais. As missões têm explicação, enunciado, código inicial e casos de teste. O exemplo da explicação apresenta o conceito em outro contexto; a implementação do desafio fica com o estudante.
 
-A ordem é obrigatória: a primeira missão não concluída fica disponível e as posteriores permanecem bloqueadas. Missões concluídas podem ser revisitadas. A barra lateral tem rolagem própria. Em telas menores, use **Missões** para abrir a navegação.
+No percurso normal, a primeira missão não concluída fica disponível e as posteriores permanecem bloqueadas. Missões concluídas podem ser revisitadas. Para experimentar qualquer fase, clique em **Explorar todas as fases**. Na exploração, escolha qualquer missão pela navegação, escreva código e execute seus testes. O código e as conclusões desse modo são temporários e separados do percurso real. Clique em **Sair da exploração** para voltar ao seu progresso. A barra lateral tem rolagem própria. Em telas menores, use **Missões** para abrir a navegação.
 
 ## Como praticar
 
@@ -51,17 +51,17 @@ As imagens dos interiores são fixas. Não há mudança individual de objetos em
 
 Consulte [Evolução dos espaços](outputs/garagem.md) para o roteiro de teste e os marcos visuais.
 
-## Tentativas e créditos
+## Registro de execução
 
-Cada clique em **Executar e validar** registra uma tentativa antes da execução. A primeira aprovação paga uma vez: 100% do valor máximo na primeira tentativa, 80% na segunda e 65% da terceira em diante. Erros de compilação e respostas incorretas contam como tentativa.
+O sistema mantém o registro interno de tentativas no percurso normal. Informações de créditos e prêmios estão temporariamente ocultas na interface.
 
-Falhas identificadas de infraestrutura e execuções sem confirmação após 60 segundos devolvem a tentativa. Recarregar durante uma execução com resultado desconhecido mantém a tentativa registrada. Os créditos são fictícios e não concedem vantagens nos exercícios.
+Falhas identificadas de infraestrutura e execuções sem confirmação após 60 segundos devolvem a tentativa. Recarregar durante uma execução com resultado desconhecido mantém a tentativa registrada. A exploração usa um estado temporário separado.
 
 A interface da coleção está temporariamente indisponível. Compras e seleções antigas continuam nos dados locais. Veja [Economia e persistência](outputs/implementacao-economia.md).
 
 ## Dados e limitações
 
-O progresso, os créditos e o código ficam no armazenamento local do navegador. Não há conta, sincronização entre dispositivos ou backup remoto. Limpar os dados do site pode apagá-los. O endereço usado no navegador faz parte da origem dos dados; `localhost` e `127.0.0.1` possuem armazenamentos separados.
+O progresso e o código ficam no armazenamento local do navegador. Não há conta, sincronização entre dispositivos ou backup remoto. Limpar os dados do site pode apagá-los. O endereço usado no navegador faz parte da origem dos dados; `localhost` e `127.0.0.1` possuem armazenamentos separados.
 
 Este é um protótipo de uso pessoal. Os testes são enviados ao serviço externo do Playground e a aplicação não oferece um ambiente próprio para executar código não confiável. Dicas após erros, conta remota, níveis médio/difícil/muito difícil/GOAT e integração com Spring Boot ainda não estão implementados. A opção de compras também está fora da interface atual.
 

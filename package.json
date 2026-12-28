@@ -1,0 +1,5 @@
+{
+  "name": "trilha-kotlin",
+  "private": true,
+  "scripts": { "start": "node server.mjs" }
+}

@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Trilha — Da garagem à sede</title>
+<style>
+:root{color-scheme:dark;font:14px/1.7 system-ui,sans-serif;color:#eae5d6;background:#151b22}*{box-sizing:border-box}body{margin:0}header,main{max-width:1160px;margin:auto;padding:24px 32px}header{display:flex;justify-content:space-between;border-bottom:1px solid #3b4652;gap:16px}header strong{color:#edcb75;font-family:monospace}a{color:#b9c3ca;font-size:12px;text-decoration:none}.intro{display:flex;justify-content:space-between;gap:32px;align-items:end;margin-bottom:24px}h1{font:500 clamp(28px,4vw,42px)/1.2 monospace;letter-spacing:-1px;margin:12px 0;color:#f1e6c9}.intro small{color:#acb7c3;font:12px monospace}.intro p{max-width:320px;color:#b2bdc7;margin:0}.game{display:grid;grid-template-columns:minmax(0,1fr) 288px;border:1px solid #45515a;border-radius:10px;overflow:hidden}.scene{background:#293d46;min-width:0}.scene-head{display:flex;justify-content:space-between;gap:12px;padding:20px;color:#cad7d4;font:12px monospace}.scene-head strong{color:#edcb75;font-weight:400}svg{display:block;width:100%;height:auto}.scene-caption{padding:12px 20px 20px;color:#afc5be;font-size:12px}.panel{background:#21282e;padding:24px;display:flex;flex-direction:column;border-left:1px solid #45515a}.phase{color:#edcb75;font:12px monospace}.panel h2{font-size:24px;line-height:1.3;font-weight:500;margin:16px 0}.panel p{font-size:13px;color:#bdc6c8;margin:0 0 20px}.progress{display:flex;gap:5px;margin:12px 0 24px}.progress i{height:7px;flex:1;background:#46525b}.progress i.done{background:#edcb75}.reward{border-top:1px solid #49534f;padding-top:20px;margin-bottom:24px}.reward small{display:block;font-size:11px;color:#a6b3bd;margin-bottom:8px}.reward strong{font-weight:500;font-size:15px;color:#eddbab}.reward p{font-size:12px;margin:8px 0 0}.actions{margin-top:auto;display:flex;flex-direction:column;gap:10px}button{font:500 13px system-ui,sans-serif;cursor:pointer;min-height:44px;padding:12px;border:1px solid #d3b064;border-radius:5px;background:#edcb75;color:#252b27}button:disabled{opacity:.45;cursor:default}button:focus-visible,a:focus-visible{outline:2px solid #edcb75;outline-offset:4px}.secondary{background:none;border-color:#69736c;color:#d5dccd}[hidden]{display:none!important}.panel footer{font-size:11px;color:#a3b3bb;margin-top:20px}.route{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:16px 0 24px}.stop{padding:12px;border:1px solid #3b4652;border-radius:5px;color:#91a3af;background:#1e252d}.stop.active{border-color:#b79f66;color:#efdcaa;background:#2c2f2b}.stop.complete{color:#bdd5ba}.stop small{display:block;font:11px monospace;margin-bottom:8px}.stop strong{font-size:12px;font-weight:500}.test-note{display:flex;justify-content:space-between;gap:16px;color:#a5b2bd;font-size:12px}.test-note button{padding:0;background:none;border:0;color:#d0c9ad;text-decoration:underline;min-height:32px}.scene.pop{animation:arrive .3s ease-out}@keyframes arrive{from{opacity:.65}to{opacity:1}}@media(max-width:900px){.game{grid-template-columns:1fr}.panel{border-left:0;border-top:1px solid #45515a}}@media(max-width:580px){header,main{padding:20px 16px}header{flex-wrap:wrap}.intro{display:block}.intro p{margin-top:20px}.route{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:20px}.test-note{flex-direction:column;align-items:start}}@media(prefers-reduced-motion:reduce){.scene.pop{animation:none}}
+</style></head><body>
+<header><strong>trilha. / caminho B</strong><a href="http://127.0.0.1:8770/">Voltar ao campus</a></header>
+<main><div class="intro"><div><small>Experimento visual · progresso separado</small><h1>Grandes ideias.<br>Uma garagem pequena.</h1></div><p>Você, uma mesa e um computador velho. Cada missão melhora o lugar. Cada fase abre a porta para um novo endereço.</p></div>
+<section class="game" aria-label="Experimento de evolução do escritório"><div class="scene"><div class="scene-head"><strong id="address"></strong><span id="mission-counter"></span></div><div id="room" role="img"></div><div class="scene-caption" id="scene-caption"></div></div><aside class="panel"><span class="phase" id="phase-counter"></span><h2 id="phase-title"></h2><p id="phase-description"></p><div class="progress" id="progress" role="progressbar" aria-label="Missões da fase" aria-valuemin="0" aria-valuemax="4"></div><div class="reward" aria-live="polite"><small id="reward-label"></small><strong id="reward-title"></strong><p id="reward-detail"></p></div><div class="actions"><button id="mission-button" type="button">Concluir missão de teste</button><button id="move-button" class="secondary" type="button" hidden>Mudar de espaço</button></div><footer>Este teste não executa código, não paga créditos reais e não altera seu percurso.</footer></aside></section>
+<div class="route" id="route" aria-label="Endereços da jornada"></div><div class="test-note"><span>Os desafios ainda não foram associados a esses endereços.</span><button id="restart" type="button">Recomeçar na garagem</button></div></main>
+<script>
+const places=[
+{name:'Garagem de casa',short:'Garagem',subtitle:'O primeiro canto é seu.',description:'Ferramentas na parede, piso de concreto e uma máquina que já viu dias melhores. Sua primeira entrega começa aqui.',wall:'#919e91',side:'#6b837c',floor:'#b2ad8c'},
+{name:'Sala alugada',short:'Sala alugada',subtitle:'Uma chave só para o trabalho.',description:'A garagem ficou pequena. Uma sala iluminada permite organizar a rotina e receber os primeiros colaboradores.',wall:'#d2c3a2',side:'#a59d86',floor:'#b39165'},
+{name:'Primeiro escritório',short:'Escritório',subtitle:'Agora existe uma equipe.',description:'O endereço ganha estações de trabalho, uma mesa de conversa e um pequeno espaço de café.',wall:'#a8bdb8',side:'#789b9e',floor:'#b8c2af'},
+{name:'Andar próprio',short:'Andar próprio',subtitle:'A operação ganhou escala.',description:'Janelas amplas, áreas de colaboração e equipamentos melhores. A fintech ocupa um andar de verdade.',wall:'#b8cdc5',side:'#839fa8',floor:'#c5c6b4'},
+{name:'Sede da fintech',short:'Sede',subtitle:'A garagem continua na história.',description:'Uma sede com identidade própria. O crescimento aparece no ambiente, nos equipamentos e na equipe.',wall:'#c7cbb6',side:'#8da6a2',floor:'#c5c1a3'}
+];
+let phase=0,missions=0;
+const rewards=[
+ ['Um quadro para chamar esse canto de seu','TV e videogame para a pausa','Café, discos e uma vitrola','Sofá para a primeira sala de descanso'],
+ ['Uma pequena galeria de pinturas','TV com cinema para depois do expediente','Cafeteira e uma estante de livros','Sofá, tapete e mesa de centro'],
+ ['Arte colorida com a cara da equipe','Telão para apresentações e noites de jogo','Café da equipe com máquina de espresso','Lounge com sofá e fliperama'],
+ ['Uma galeria para receber visitantes','Painel de telas para a operação','Bar de café e coleção de discos','Lounge com fliperama e iluminação neon'],
+ ['Uma obra de arte para a sede','Painel de cinema com som estéreo','Café especial e biblioteca da equipe','Lounge da sede com arcade e neon']
+];
+const P=(u,v,z=0)=>[Math.round(400+(u-v)*27),Math.round(170+(u+v)*13.5-z)];
+const paint=[{name:'turquesa e coral',wall:'#ff916d',side:'#149d9b'}, {name:'amarelo manga e azul cobalto',wall:'#ffc74d',side:'#4265c8'}, {name:'rosa goiaba e verde esmeralda',wall:'#f780a2',side:'#189d80'}, {name:'lavanda e azul elétrico',wall:'#bb9bfa',side:'#4266d5'}, {name:'laranja tangerina e azul petróleo',wall:'#ff9a42',side:'#147f98'}];
+const poly=(a,c)=>'<polygon points="'+a.map(p=>p.join(',')).join(' ')+'" fill="'+c+'"/>';
+const plane=(u,v,w,d,z,c)=>poly([P(u,v,z),P(u+w,v,z),P(u+w,v+d,z),P(u,v+d,z)],c);
+const r=(x,y,w,h,c)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'"/>';
+function shade(hex,factor){return '#'+hex.slice(1).match(/../g).map(n=>Math.round(parseInt(n,16)*factor).toString(16).padStart(2,'0')).join('');}
+function box(u,v,w,d,h,top='#b8b393',z=0){return poly([P(u,v+d,z),P(u+w,v+d,z),P(u+w,v+d,z+h),P(u,v+d,z+h)],shade(top,.83))+poly([P(u+w,v,z),P(u+w,v+d,z),P(u+w,v+d,z+h),P(u+w,v,z+h)],shade(top,.65))+plane(u,v,w,d,z+h,top);}
+function plant(u,v){return box(u,v,.5,.5,9,'#b69269')+box(u+.1,v+.1,.3,.3,13,'#5d916e',9)+box(u-.1,v+.1,.3,.3,6,'#7eac7b',15);}
+function figure(u,v,extra=false){const q=P(u,v);return '<ellipse cx="'+q[0]+'" cy="'+(q[1]+3)+'" rx="12" ry="5" fill="#324e53" opacity=".25"/>'+r(q[0]-6,q[1]-40,13,12,'#bc9572')+r(q[0]-6,q[1]-42,13,5,'#3c4141')+r(q[0]-9,q[1]-27,19,17,extra?'#8aaab4':'#e2bb69')+r(q[0]-7,q[1]-10,6,12,'#4c6a7b')+r(q[0]+2,q[1]-10,6,12,'#4c6a7b')+r(q[0]-8,q[1]+2,7,3,'#354249')+r(q[0]+2,q[1]+2,7,3,'#354249');}
+function screen(u,v,z,old=false){let out=box(u,v,old?1:1.35,old?.65:.16,22,old?'#bfbda0':'#3d565b',z);out+=poly([P(u+.1,v+(old?.66:.17),z+5),P(u+(old?.9:1.25),v+(old?.66:.17),z+5),P(u+(old?.9:1.25),v+(old?.66:.17),z+17),P(u+.1,v+(old?.66:.17),z+17)],old?'#658b79':'#91c2c0');return out+box(u+.35,v+.2,.3,.3,4,'#5a7272',z-4);}
+// Objects on the left wall use the same isometric projection as the room.
+function wallArt(v,w,bottom,height,color){return poly([P(.08,v,bottom),P(.08,v+w,bottom),P(.08,v+w,bottom+height),P(.08,v,bottom+height)],color);}
+function collectibles(){
+ let out='';
+ if(missions>=1){
+  out+=wallArt(7,2.1,65,62,'#463d3e')+wallArt(7.12,1.86,69,54,['#e4aa77','#8bc0b8','#df9eab','#9badd9','#e3c267'][phase]);
+  out+=poly([P(.1,7.2,72),P(.1,8.85,72),P(.1,8.3,105)],'#4b797e')+poly([P(.11,7.3,72),P(.11,8.1,72),P(.11,7.75,94)],'#f0ce82');
+  if(phase>0)out+=wallArt(6, .65,91,30,'#dfbd86')+wallArt(6.1,.45,95,22,'#aa7772');
+ }
+ if(missions>=2){
+  out+=wallArt(2.1,3.5,53,65,'#27333f')+wallArt(2.23,3.24,57,57,'#365878');
+  out+=poly([P(.12,2.35,60),P(.12,5.3,60),P(.12,4.6,88),P(.12,3.7,75),P(.12,3.1,99)],'#82c5c0');
+  out+=wallArt(2.5,1.2,103,3,'#f1d28a')+wallArt(2.5,.8,96,2,'#c6e4de');
+  out+=box(.3,2.3,.9,3.1,20,'#b28c6d')+box(.45,3,.45,.65,5,'#ece4ca',20)+box(.5,4.3,.35,.6,3,'#313f4d',20);
+  if(phase>=3)out+=wallArt(1,.7,60,52,'#283746')+wallArt(1.12,.46,65,42,'#69a4a5');
+ }
+ if(missions>=3){
+  out+=box(7.3,.7,2,.85,30,'#b68d6b')+box(7.5,.8,.65,.55,24,'#414b51',30)+box(7.5,.8,.65,.55,3,'#c4c9b8',54);
+  out+=box(7.65,1.18,.3,.18,9,'#283c45',35)+box(8.35,1,.2,.2,7,'#f5dcac',30)+box(8.7,1,.2,.2,7,'#d49d7c',30);
+  out+=box(9,2.7,.6,1.9,42,'#a48165');
+  for(let j=0;j<6;j++)out+=box(9.02,2.8+j*.25,.48,.14,11,['#dcac6c','#75a3a3','#a7777f'][j%3],24);
+  out+=box(9,2.9,.55,.8,4,'#3b4f55',42)+plane(9.05,3,.4,.5,46.1,'#c8ac7c');
+ }
+ return out;
+}
+function lounge(){
+ if(missions<4)return '';
+ // Backrest at +u: the seat faces the television on the u=0 wall.
+ let out=box(2.1,2.35,1.05,3.25,14,'#f0374c')+box(3.02,2.35,.2,3.25,31,'#d51f40')+box(2.1,2.35,1.12,.22,24,'#f94c58')+box(2.1,5.38,1.12,.22,24,'#f94c58');
+ for(let i=0;i<3;i++)out+=box(2.2,2.65+i*.86,.74,.76,3,'#ff5260',14);
+ out+=box(2.65,2.72,.32,.45,8,'#ffd54c',17)+box(2.65,4.7,.32,.45,8,'#55ddd0',17)+box(1.2,3.25,.55,1.5,16,'#dba36d')+box(1.3,3.6,.3,.45,2,'#ffcd4f',16);
+ if(phase>=2){out+=box(7.6,8,1,1,25,'#c18c6b')+box(7.6,8.3,1,.65,40,'#537d86',25)+screen(7.75,8.4,42)+box(7.6,8,1,.3,3,'#e7bf72',28);}
+ if(phase>=3)out+='<path d="M'+P(.14,6.2,125).join(',')+'L'+P(.14,8.9,125).join(',')+'" stroke="#e6a6b0" stroke-width="4"/>';
+ return out;
+}
+function roomScene(){
+ const c={...places[phase],...(missions>=3?paint[phase]:{})};let s=plane(0,0,10,10,-5,'#273e48')+plane(0,0,10,10,0,c.floor);
+ for(let i=1;i<10;i++)s+='<path d="M'+P(i,0).join(',')+'L'+P(i,10).join(',')+'" stroke="#969e85" stroke-width="1"/>';
+ if(missions>=4)s+=plane(1,2,2.6,4,.2,'#6b4cbd');
+ s+=poly([P(0,0),P(0,10),P(0,10,145),P(0,0,145)],c.side)+poly([P(0,0),P(10,0),P(10,0,145),P(0,0,145)],c.wall);
+ s+=box(0,0,.12,10,4,'#d6c6a1',144)+box(0,0,10,.12,4,'#d6c6a1',144);
+ if(phase===0){
+ s+=poly([P(.03,1,2),P(.03,6.5,2),P(.03,6.5,125),P(.03,1,125)],missions>=3?'#127d92':'#637978');
+ for(let z=10;z<125;z+=14)s+='<path d="M'+P(.05,1,z).join(',')+'L'+P(.05,6.5,z).join(',')+'" stroke="#8e9b8e" stroke-width="2"/>';
+ s+=box(.2,7,.9,2,20,'#9c8b6d')+box(.2,7,.9,2,3,'#baa17a',20);
+ for(let i=0;i<5;i++)s+=box(6+i*.55,.1,.1,.1,25,'#596e6b',70);
+ s+=box(1,8,1,1,15,'#ba9a70')+box(2.2,8.6,.8,.8,11,'#b79c74')+plane(8,7,1.5,1,.1,'#8b927d');
+ }else{
+ s+=poly([P(1,.02,45),P(8.8,.02,45),P(8.8,.02,123),P(1,.02,123)],'#a9d0cf');
+ for(let i=0;i<8;i++){const h=12+(i*17)%42;s+=poly([P(1.2+i*.9,.03,46),P(1.8+i*.9,.03,46),P(1.8+i*.9,.03,46+h),P(1.2+i*.9,.03,46+h)],phase>=3?'#779fa8':'#8fb5b3');}
+ for(let i=1;i<5;i++)s+='<path d="M'+P(1+i*1.5,.05,45).join(',')+'L'+P(1+i*1.5,.05,123).join(',')+'" stroke="#d7d6b7" stroke-width="3"/>';
+ s+=plant(9,.5)+box(.1,1,1,.3,30,'#bd9c70',42);
+ const q=P(.2,1.5,85);s+='<text x="'+q[0]+'" y="'+q[1]+'" fill="#efddb2" font-family="monospace" font-size="12">TRILHA</text>';
+ }
+ s+=collectibles();
+ const quality=phase+(missions>=2?1:0);
+ s+=box(3.6,3.8,3,1.3,5,quality?'#a98a63':'#aa9271',31)+box(3.7,3.9,.13,.13,31,'#655e4d')+box(6.3,4.8,.13,.13,31,'#655e4d');
+ s+=screen(4.5,4.1,39,quality===0);if(quality>=3)s+=screen(5.6,4.1,39);
+ s+=plane(4.6,4.9,1,.3,37,'#526b70');
+ const chair=missions>=1||phase>0;
+ s+=box(4.8,5.7,.9,.8,4,chair?'#77999b':'#a58b68',14)+box(5.1,5.9,.14,.14,14,'#526c70');
+ if(chair)s+=box(4.8,6.3,.9,.12,22,phase>=3?'#c6b37c':'#66868e',17);
+ if(missions>=3||phase>0)s+=plant(3.7,4)+box(6.1,4,.1,.1,20,'#d5bf7d',35)+box(5.9,4,.5,.3,2,'#e5ce84',55);
+ if(missions>=4||phase>0){s+=box(8.7,2.5,.8,2,52,'#81938c');for(let i=0;i<4;i++)s+=box(8.65,2.4+i*.5,.9,.1,3,'#c3b68b',16+i*8);s+=plant(8.8,2.7);}
+ if(phase>=2)s+=box(.6,6.8,1.6,1,28,'#bdac86')+screen(.9,6.9,32)+figure(2.5,7.9,true)+box(7.8,7.3,1.5,.7,22,'#b5a987')+box(7.8,8.1,1.5,.5,12,'#89a6a0')+plant(9.1,8.2);
+ if(phase>=3)s+=box(6.8,1.5,1.8,.9,29,'#9faba0')+screen(7,1.5,34)+figure(8.8,3,true)+box(.2,2,.6,2.4,42,'#b1bba3');
+ if(phase>=4){s+=plant(1.1,5.1)+plant(2,1)+box(7.5,8.6,1.8,.4,9,'#a4bab0');const q=P(1.4,8.8,30);s+='<text x="'+q[0]+'" y="'+q[1]+'" fill="#e5d7ad" font-family="monospace" font-size="8">1ª MESA</text>';}
+ if(missions>=1)s+=box(4.65,6.1,.12,.55,5,'#d2b77a',21)+box(5.75,6.1,.12,.55,5,'#d2b77a',21);
+ if(missions>=2)s+=box(6.15,4.1,.4,.5,14,'#4c6872',36)+plane(4.4,5,1.25,.3,37.1,'#bed2c7');
+ if(missions>=3)s+=plant(7.7,5.8)+box(7.3,4,.1,.1,63,'#e0cc9a')+box(7.1,3.8,.7,.5,4,'#edcf89',63);
+ s+=lounge();
+ s+=figure(6.6,6.4);
+ return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="65 5 670 480" shape-rendering="crispEdges" aria-hidden="true">'+s+'</svg>';
+}
+function render(){
+ const p=places[phase],done=missions===4,last=phase===places.length-1;
+ document.getElementById('address').textContent=p.name;document.getElementById('phase-title').textContent=p.subtitle;
+ document.getElementById('phase-counter').textContent='Endereço '+(phase+1)+' / '+places.length;
+ document.getElementById('phase-description').textContent=p.description;
+ document.getElementById('scene-caption').textContent=missions>=3?'Pintura desbloqueada: '+paint[phase].name+'.':'Na missão 3, o espaço ganha uma pintura nova.';
+ document.getElementById('mission-counter').textContent=missions+' / 4 missões';
+ document.getElementById('progress').innerHTML=Array.from({length:4},(_,i)=>'<i class="'+(i<missions?'done':'')+'"></i>').join('');
+ document.getElementById('progress').setAttribute('aria-valuenow',missions);
+ document.getElementById('room').innerHTML=roomScene();
+ document.getElementById('room').setAttribute('aria-label',p.name+', '+missions+' missões concluídas. '+rewards[phase].slice(0,missions).join('. ')+(missions>=3?'. Paredes em '+paint[phase].name:'')+(done?'. Sofá vermelho voltado para a TV':''));
+ document.getElementById('reward-label').textContent=done?'Entrega da fase':missions?'Melhoria da missão':'Ponto de partida';
+ document.getElementById('reward-title').textContent=missions?(missions===3?'Paredes novas + '+rewards[phase][2].toLowerCase():missions===4?'Lounge completo com sofá vermelho':rewards[phase][missions-1]):'Uma mesa. Um computador. Você.';
+ document.getElementById('reward-detail').textContent=done?(last?'Você percorreu os cinco endereços deste experimento.':'O próximo endereço é '+places[phase+1].name.toLowerCase()+'. Você escolhe quando fazer a mudança.'):'Próxima conquista: '+rewards[phase][missions]+'. Os itens conquistados ficam no cenário até a mudança.';
+ document.getElementById('mission-button').disabled=done;document.getElementById('mission-button').textContent=done?'Quatro missões concluídas':'Concluir missão de teste';
+ document.getElementById('move-button').hidden=!done;document.getElementById('move-button').textContent=last?'Voltar ao começo':'Mudar para '+places[phase+1].short.toLowerCase();
+ document.getElementById('route').innerHTML=places.map((item,i)=>'<div class="stop '+(i===phase?'active':i<phase?'complete':'')+'" '+(i===phase?'aria-current="step"':'')+'><small>0'+(i+1)+'</small><strong>'+item.short+'</strong></div>').join('');
+}
+document.getElementById('mission-button').addEventListener('click',()=>{if(missions>=4)return;missions++;render();const scene=document.querySelector('.scene');scene.classList.remove('pop');requestAnimationFrame(()=>scene.classList.add('pop'));});
+document.getElementById('move-button').addEventListener('click',()=>{if(missions!==4)return;phase=(phase+1)%places.length;missions=0;render();});
+document.getElementById('restart').addEventListener('click',()=>{phase=0;missions=0;render();});
+render();
+</script></body></html>
+

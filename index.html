@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#12161c" />
+    <title>Trilha — Kotlin para entrevistas</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600&family=Silkscreen&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="theme.css" />
+    <link rel="stylesheet" href="gameplay.css" />
+    <script src="https://unpkg.com/kotlin-playground@1" defer></script>
+    <script src="game.js" defer></script>
+    <script src="galpao-missions.js" defer></script>
+    <script src="novas-missoes.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="#inicio" aria-label="Trilha, início">
+          <span class="brand-mark">t.</span>
+          <span class="brand-name">trilha<span class="brand-dot">.</span></span>
+        </a>
+
+        <a class="map-nav" href="#garagem">Meu espaço <span>01</span></a>
+        <div class="sidebar-label">Trilha de desenvolvimento</div>
+        <nav class="course-nav" aria-label="Percurso de aprendizagem">
+          <button class="nav-course active" type="button">
+            <span class="nav-icon">01</span>
+            <span class="nav-course-copy"><strong>Missões da jornada</strong><small>Fases 01 a 05 · Fácil</small></span>
+            <span class="nav-chevron">⌄</span>
+          </button>
+          <div class="lesson-list" id="lesson-list"></div>
+          
+          
+        </nav>
+
+        <div class="sidebar-spacer"></div>
+        <div class="profile-card">
+          <div class="avatar">T</div>
+          <div class="profile-copy"><strong>Meu percurso</strong><small>Perfil local</small></div>
+          <span class="profile-menu">···</span>
+        </div>
+      </aside>
+
+      <main class="main-area" id="inicio">
+        <header class="topbar">
+          <div class="breadcrumbs"><span>Trilha</span><span class="crumb-sep">/</span><span>Construindo uma fintech</span></div>
+          <div class="top-actions"><button class="mission-menu-toggle" type="button" aria-expanded="false" aria-controls="lesson-list">Missões</button><span class="wallet-label"><strong id="wallet-balance">0</strong> créditos</span><span class="streak"><strong id="progress-label">0 de 4</strong> missões concluídas</span><button class="help-button" aria-label="Ajuda" title="Ajuda">?</button></div>
+        </header>
+
+        <section class="workspace" id="bancada" aria-label="Bancada de desenvolvimento">
+          <div class="lesson-panel">
+            <div class="lesson-eyebrow"><span id="mission-small-id">Missão 01</span><span id="lesson-kicker">Fundamentos de lógica</span><span class="difficulty">Fácil</span></div>
+            <h2 id="lesson-title">Decisões no código</h2>
+            <p class="lesson-lead" id="lesson-lead"></p>
+            <div class="lesson-meta"><span class="meta-item">Kotlin</span><span class="meta-divider"></span><span class="meta-item">Aprenda e pratique</span></div>
+            <div class="mission-economy" id="mission-economy" aria-live="polite"></div>
+            <div class="section-rule"></div>
+            <div class="lesson-copy" id="lesson-copy"></div>
+            <section class="challenge-card">
+              <div class="challenge-heading"><div><span class="challenge-label">Sua tarefa</span><h3 id="challenge-title"></h3></div></div>
+              <p id="challenge-description"></p>
+              <div class="examples-title">Exemplos</div>
+              <div class="examples" id="examples"></div>
+            </section>
+            <div class="tip-box"><p><strong>Seu contrato de entrega</strong><br />Implemente a função com a assinatura fornecida. Os exemplos ilustram o comportamento esperado; a lógica fica por sua conta.</p></div>
+            <div class="lesson-footer"><button class="text-button" id="previous-button" type="button">← Anterior</button><button class="primary-button" id="next-button" type="button">Próximo desafio <span>→</span></button></div>
+          </div>
+
+          <section class="editor-panel" aria-label="Editor Kotlin">
+            <div class="editor-topline"><div class="file-tab"><span class="kotlin-badge">K</span><span>Solucao.kt</span><span class="unsaved-dot"></span></div><div class="editor-actions"><span class="editor-language">KOTLIN</span><button id="reset-button" class="icon-button" type="button" title="Restaurar código inicial" aria-label="Restaurar código inicial">↺</button><button id="expand-button" class="icon-button" type="button" title="Expandir editor" aria-label="Expandir editor">⤢</button></div></div>
+            <div class="editor-caption"><span>Implemente a função</span><span class="shortcut">Kotlin · JVM</span></div>
+            <div class="code-editor-wrap" id="code-editor-wrap"><div class="playground-mount" id="playground-mount"></div></div>
+            <div class="editor-bottom"><span class="editor-hint">Cada execução conta uma tentativa</span><button id="run-button" class="submit-code-button" type="button">Executar e validar</button></div>
+            <div class="result-panel" id="result-panel" aria-live="polite">
+              <div class="result-header"><div class="result-title"><span class="result-status-dot" id="result-dot"></span><strong id="result-title">Resultado</strong></div><span class="result-count" id="result-count">Aguardando execução</span></div>
+              <div class="result-body"><div class="result-col"><span>Saída atual</span><pre id="actual-output">Execute sua solução para ver o resultado.</pre></div><div class="result-col"><span>Saída esperada</span><pre id="expected-output"></pre></div></div>
+            </div>
+            <div class="editor-footer"><span>Salvo neste navegador</span><span>Missão <b id="challenge-position">01</b> / <b id="challenge-total">04</b></span></div>
+          </section>
+        </section>
+      </main>
+    </div>
+    <div class="toast" id="toast" role="status"></div>
+  </body>
+</html>
+
+

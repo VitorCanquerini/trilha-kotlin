@@ -22,7 +22,7 @@ A interface da coleção e das compras está temporariamente indisponível. As i
 
 ## Testar sem alterar o percurso
 
-1. Clique em **Testar percurso**. A simulação começa no interior da garagem com 1.500 créditos fictícios.
+1. Clique em **Testar percurso**. A simulação começa no interior da garagem em um estado temporário.
 2. Clique em **Concluir missão de teste** para avançar. São 44 conclusões simuladas até o fim da Torre Órbita.
 3. Use a imagem para alternar entre interior e fachada durante a simulação.
 4. Clique em **Recomeçar teste** para começar de novo ou em **Voltar ao meu progresso** para encerrar.
@@ -34,3 +34,7 @@ A simulação é mantida apenas na página, não executa código nem grava suas 
 As imagens locais estão em `garage/`, `sala/`, `galpao/`, `ipe/` e `orbita/`. Cada pasta contém `exterior.png` e `nivel-1.png` a `nivel-5.png`. `server.mjs` disponibiliza os arquivos; `app.js` calcula o endereço e o nível; `gameplay.css` define a apresentação.
 
 Consulte o [README](../README.md), a [especificação](especificacao.md) e as [regras da economia](implementacao-economia.md). O [experimento de garagem](experimento-garagem.md) é um registro histórico separado.
+
+## Explorar as fases
+
+Clique em **Explorar todas as fases** para liberar as 44 missões na barra lateral. Ao escolher uma missão, seu espaço correspondente é exibido e o editor permite executar os testes. O código e as conclusões deste modo ficam somente em memória e não alteram o percurso real. Use **Sair da exploração** para retornar. A exploração e a simulação por botão são modos separados.

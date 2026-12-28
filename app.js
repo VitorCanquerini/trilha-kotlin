@@ -56,13 +56,16 @@ let editorReady = false;
 let toastTimer;
 let constructionPreview = null;
 let demoGame = null;
+let exploreGame = null;
+let exploreCode = Object.create(null);
+let editorWasExploration = false;
 
 let insideGarage = false;
 let activeRun = null;
 let runTimer;
 let outputObserver;
 let editorGeneration = 0;
-const activeGame = () => constructionPreview === null ? progress : demoGame;
+const activeGame = () => constructionPreview !== null ? demoGame : exploreGame || progress;
 let miniCelebrationTimer;
 function mountFloatingSpace() {
   const mini=document.createElement('aside');
@@ -107,7 +110,7 @@ function renderConstruction() {
   const map = document.getElementById('city-map');
   const state=activeGame();
 
-  const phase=phaseFor(state), phaseMissions=exercises.slice(phase.start,phase.end);
+  const phase=exploreGame && !preview ? phases.find(p=>current>=p.start && current<p.end) : phaseFor(state), phaseMissions=exercises.slice(phase.start,phase.end);
   const count=phaseMissions.filter(m=>state.completed.includes(m.id)).length;
   const perLevel=(phase.end-phase.start)/4;
   const level=1+Math.floor(count/perLevel);
@@ -121,7 +124,7 @@ function renderConstruction() {
   mini.querySelector('.floating-space-label').textContent=nome;
   mini.querySelector('.floating-space-level').textContent='Nível '+level;
 
-  document.getElementById('construction-mode').textContent = preview ? 'Demonstração · saldo, itens e missões separados' : 'Construção ligada ao seu aprendizado';
+  document.getElementById('construction-mode').textContent = preview ? 'Demonstração · progresso separado' : exploreGame ? 'Exploração · progresso separado' : 'Construção ligada ao seu aprendizado';
 
   document.getElementById('construction-exit').hidden = !preview;
 
@@ -139,11 +142,15 @@ function renderConstruction() {
   document.getElementById('construction-addition').textContent=(insideGarage?'Interior':'Exterior')+(perLevel>1&&level<5?' · '+(count%perLevel)+'/'+perLevel+' missões para a próxima melhoria':'');
   document.getElementById('open-building').textContent=action;
   document.getElementById('construction-next').textContent=preview?(state.completed.length===exercises.length?'Recomeçar teste':'Concluir missão de teste'):'Testar percurso';
+  document.getElementById('construction-next').disabled=!!exploreGame;
+  const exploreButton=document.getElementById('explore-toggle');
+  exploreButton.textContent=exploreGame?'Sair da exploração':'Explorar todas as fases';
+  exploreButton.setAttribute('aria-pressed',String(!!exploreGame));
+  exploreButton.disabled=preview||!!activeRun;
   const track=document.getElementById('construction-timeline');
   track.innerHTML=Array.from({length:5},(_,i)=>'<span class="'+(i<level?'built':'')+(i===level-1?' active':'')+'"></span>').join('');
   track.setAttribute('aria-label','Nível '+level+' de 5');
 
-  document.getElementById('wallet-balance').textContent=String(progress.balance);
   renderMissionEconomy();
 }
 function advanceConstructionPreview() {
@@ -152,10 +159,10 @@ function advanceConstructionPreview() {
   if(constructionPreview!==null && demoGame.completed.length<exercises.length){
     const mission=exercises.find(m=>!demoGame.completed.includes(m.id));
     FintechGame.begin(demoGame,mission,exercises);
-    const reward=FintechGame.settle(demoGame,mission,exercises,'passed');
+    FintechGame.settle(demoGame,mission,exercises,'passed');
     renderConstruction();
     celebrateFloatingSpace();
-    showToast(`Demonstração: +${reward.amount} créditos. Seu percurso real não mudou.`);
+    showToast('Missão de teste concluída. Seu percurso real não mudou.');
     return;
   }
 
@@ -174,7 +181,7 @@ function mountTerritory() {
   const construction = document.createElement('section');
   construction.className = 'construction-control';
   construction.setAttribute('aria-label', 'Evolução da garagem');
-  construction.innerHTML = `<div class="construction-copy" aria-live="polite"><p id="construction-mode"></p><div class="construction-title-row"><h2 id="construction-title"></h2><span id="construction-group"></span></div><p id="construction-description"></p></div><div class="construction-actions"><button id="construction-next" type="button">Testar construção</button><button id="construction-exit" type="button" hidden>Voltar ao meu progresso</button></div>`;
+  construction.innerHTML = `<div class="construction-copy" aria-live="polite"><p id="construction-mode"></p><div class="construction-title-row"><h2 id="construction-title"></h2><span id="construction-group"></span></div><p id="construction-description"></p></div><div class="construction-actions"><button id="explore-toggle" type="button" aria-pressed="false">Explorar todas as fases</button><button id="construction-next" type="button">Testar construção</button><button id="construction-exit" type="button" hidden>Voltar ao meu progresso</button></div>`;
   territory.querySelector('.territory-board').before(construction);
   const mapPanel = territory.querySelector('.map-panel');
 
@@ -194,6 +201,17 @@ function mountTerritory() {
   timeline.querySelector('#open-building').addEventListener('click',toggleGarage);
   mapPanel.append(timeline);
   construction.querySelector('#construction-next').addEventListener('click',advanceConstructionPreview);
+  construction.querySelector('#explore-toggle').addEventListener('click',()=>{
+    if(activeRun||constructionPreview!==null)return;
+    if(playgroundInstance?.getCode && mountedExerciseId) saveCode(mountedExerciseId,playgroundInstance.getCode(),editorWasExploration);
+    playgroundInstance=null;
+    exploreGame=exploreGame?null:FintechGame.fresh();
+    exploreCode=Object.create(null);
+    if(!exploreGame)current=Math.min(progress.next,exercises.length-1);
+    insideGarage=false;
+    renderExercise();
+    showToast(exploreGame?'Exploração ativa. As missões de teste não alteram seu percurso.':'De volta ao seu percurso.');
+  });
   construction.querySelector('#construction-exit').addEventListener('click',()=>{constructionPreview=null;demoGame=null;renderConstruction();});
   bench.before(territory);
   const heading = document.createElement('div'); heading.className = 'bench-heading';
@@ -204,9 +222,10 @@ function mountTerritory() {
   bench.after(footer);
 }
 function renderTerritory() {
-  const phase=phaseFor(progress);
+  const viewState=exploreGame || progress;
+  const phase=exploreGame ? phases.find(p=>current>=p.start && current<p.end) : phaseFor(progress);
   const phaseExercises=exercises.slice(phase.start,phase.end);
-  const count=phaseExercises.filter(e=>progress.completed.includes(e.id)).length;
+  const count=phaseExercises.filter(e=>viewState.completed.includes(e.id)).length;
   const complete=count===phaseExercises.length;
   renderConstruction();
   document.querySelector('.delivery-panel h3').textContent=phase.topic;
@@ -221,20 +240,19 @@ function renderTerritory() {
   document.getElementById('mission-cta').innerHTML = `${complete?'Revisar missões':'Ir para a missão'} <span aria-hidden="true">→</span>`;
   const names=phaseExercises.map(e=>e.challenge);
   document.getElementById('mission-strip').innerHTML = phaseExercises.map((e,j)=>{
-    const i=j+phase.start; const done=progress.completed.includes(e.id), locked=i>progress.next;
-    return `<button class="mission-step ${i===current?'selected':''} ${done?'done':''}" type="button" data-mission="${i}" ${locked?'disabled':''} ${i===current?'aria-current="step"':''}><span class="step-number">${String(j+1).padStart(2,'0')}</span><span class="step-copy"><strong>${names[j]}</strong><small>${done?'Concluída':locked?'Conclua a missão anterior':`Até ${FintechGame.maximum(e)} créditos`}</small></span></button>`;
+    const i=j+phase.start; const done=viewState.completed.includes(e.id), locked=!exploreGame&&i>progress.next;
+    return `<button class="mission-step ${i===current?'selected':''} ${done?'done':''}" type="button" data-mission="${i}" ${locked?'disabled':''} ${i===current?'aria-current="step"':''}><span class="step-number">${String(j+1).padStart(2,'0')}</span><span class="step-copy"><strong>${names[j]}</strong><small>${done?'Concluída':locked?'Conclua a missão anterior':'Disponível'}</small></span></button>`;
   }).join('');
   document.querySelectorAll('[data-mission]:not(:disabled)').forEach(button=>button.addEventListener('click',()=>{selectExercise(Number(button.dataset.mission));document.getElementById('bancada').scrollIntoView({block:'start'});}));
 }
 
 function renderMissionEconomy() {
-  const mission=exercises[current],attempt=progress.attempts[mission.id]||0,paid=progress.rewards[mission.id];
-  const status=paid ? (paid.legacy?'Concluída antes da economia · sem pagamento retroativo':`Prêmio recebido: ${paid.amount} créditos · tentativa ${paid.attempt}`) : progress.pending?.id===mission.id ? `Em validação: tentativa ${attempt} · prêmio ${FintechGame.prize(mission,attempt)} créditos` : `Próxima tentativa: ${attempt+1} · prêmio ${FintechGame.prize(mission,attempt+1)} créditos`;
-  document.getElementById('mission-economy').innerHTML=`<div><strong>${paid?'Pagamento único':`Até ${FintechGame.maximum(mission)} créditos`}</strong><span>${attempt} ${attempt===1?'tentativa registrada':'tentativas registradas'}</span></div><p>${escapeHtml(status)}</p><small>${constructionPreview!==null?'Demonstração ativa: volte ao seu progresso para executar código real.':'Primeira: 100% · segunda: 80% · terceira em diante: 65%. Erros de compilação contam.'}</small>`;
   const run=document.getElementById('run-button');
   run.disabled=!!activeRun||!editorReady||constructionPreview!==null;
   run.textContent=activeRun?'Validando…':'Executar e validar';
   document.getElementById('reset-button').disabled=!!activeRun;
+  const exploreButton=document.getElementById('explore-toggle');
+  if(exploreButton)exploreButton.disabled=!!activeRun||constructionPreview!==null;
 }
 
 function readProgress() {
@@ -246,7 +264,8 @@ function removeLegacyTestMain(code) {
   // Migrate only the generated harness from the first prototype.
   return code.replace(/\n+fun main\(\) \{\s*val casos = listOf\([\s\S]*?val esperado = listOf\([\s\S]*?casos\.forEachIndexed \{ i, atual ->\s*println\("\$\{atual\} \| esperado: \$\{esperado\[i\]\}"\)\s*\}\s*\}\s*$/, '').trimEnd();
 }
-function savedCode(id) {
+function savedCode(id, exploration=false) {
+  if(exploration)return exploreCode[id];
   try {
     const all = JSON.parse(localStorage.getItem(codeKey)) || {};
     const code = removeLegacyTestMain(all[id]);
@@ -255,7 +274,8 @@ function savedCode(id) {
   }
   catch { return undefined; }
 }
-function saveCode(id, code) {
+function saveCode(id, code, exploration=false) {
+  if(exploration){exploreCode[id]=code;return;}
   try { const all = JSON.parse(localStorage.getItem(codeKey)) || {}; all[id] = code; localStorage.setItem(codeKey, JSON.stringify(all)); }
   catch { /* Local storage may be unavailable in private browsing. */ }
 }
@@ -274,8 +294,8 @@ function renderNav() {
   const list = document.getElementById("lesson-list");
   list.innerHTML = exercises.map((exercise, index) => {
     const group=index===0?'<div class="sidebar-label">Fase 01 · Fundamentos</div>':index===4?'<div class="sidebar-label">Fase 02 · Listas e pagamentos</div>':index===8?'<div class="sidebar-label">Fase 03 · Operações da fintech</div>':index===20?'<div class="sidebar-label">Fase 04 · Campus Ipê</div>':index===32?'<div class="sidebar-label">Fase 05 · Torre Órbita</div>':'';
-    const complete = progress.completed.includes(exercise.id);
-    const locked = index > progress.next;
+    const complete = (exploreGame || progress).completed.includes(exercise.id);
+    const locked = !exploreGame && index > progress.next;
     return group+`<button class="lesson-link ${index === current ? "current" : ""} ${complete ? "completed" : ""}" data-index="${index}" type="button" ${index === current ? 'aria-current="step"' : ''} ${locked ? "disabled" : ""}><span class="lesson-number" aria-hidden="true">${complete ? "✓" : String(index + 1).padStart(2, "0")}</span><span>${escapeHtml(exercise.title)}</span><span class="sr-only"> · missão ${index+1} de ${exercises.length}${complete?' · concluída':locked?' · bloqueada':''}</span></button>`;
   }).join("");
   list.querySelectorAll(".lesson-link:not(:disabled)").forEach(button => button.addEventListener("click", () => {
@@ -290,6 +310,7 @@ function renderExercise() {
   const exercise = exercises[current];
   const exercisePhase=phases.find(phase=>current>=phase.start && current<phase.end);
   document.querySelector('.bench-heading p').textContent=exercisePhase.topic+' · Fácil';
+  document.querySelector('.editor-footer > span').textContent=exploreGame?'Código temporário na exploração':'Salvo neste navegador';
   document.getElementById("lesson-title").textContent = exercise.title;
   document.getElementById("lesson-lead").textContent = exercise.lead;
   document.getElementById("lesson-copy").innerHTML = exercise.lesson;
@@ -303,7 +324,7 @@ function renderExercise() {
   document.getElementById("previous-button").disabled = current === 0;
   document.getElementById('mission-small-id').textContent = `Missão ${String(current+1).padStart(2,'0')}`;
   document.getElementById("next-button").textContent = current === exercises.length - 1 ? (progress.completed.includes(exercise.id) ? 'Trilha concluída' : 'Última missão') : 'Próxima missão';
-  document.getElementById("next-button").disabled = !progress.completed.includes(exercise.id) || current === exercises.length - 1;
+  document.getElementById("next-button").disabled = (!exploreGame && !progress.completed.includes(exercise.id)) || current === exercises.length - 1;
   document.getElementById("next-button").style.opacity = document.getElementById("next-button").disabled ? ".48" : "1";
   document.getElementById("result-panel").classList.remove("visible");
   renderNav();
@@ -312,19 +333,21 @@ function renderExercise() {
 function mountEditor() {
   const exercise = exercises[current];
   const mount = document.getElementById("playground-mount");
-  if (playgroundInstance?.getCode && mountedExerciseId) saveCode(mountedExerciseId, playgroundInstance.getCode());
+  if (playgroundInstance?.getCode && mountedExerciseId) saveCode(mountedExerciseId, playgroundInstance.getCode(),editorWasExploration);
   editorReady = false;
   outputObserver?.disconnect();
   const generation=++editorGeneration;
   playgroundInstance = null;
-  const code = savedCode(exercise.id) || exercise.starter;
+  const isExploration=!!exploreGame;
+  editorWasExploration=isExploration;
+  const code = savedCode(exercise.id,isExploration) || exercise.starter;
   mountedExerciseId = exercise.id;
   const testCode = exercise.tests.map(([expression, expected], i) => `    @Test fun caso${i}() {\n        val atual = ${expression}\n        assertEquals("Saída atual: $atual; saída esperada: ${expected}", ${expected}, atual)\n    }`).join("\n");
   const hiddenTests = `import org.junit.Test\nimport org.junit.Assert.assertEquals\n\nclass VerificacaoDoDesafio {\n${testCode}\n}`;
   mount.innerHTML = `<div><code class="kotlin-snippet" data-target-platform="junit" lines="true" auto-indent="true">${escapeHtml(code)}<textarea class="hidden-dependency">${escapeHtml(hiddenTests)}</textarea></code></div>`;
   if (window.KotlinPlayground) {
     window.KotlinPlayground(".kotlin-snippet", {
-      onChange: changed => saveCode(exercise.id, changed),
+      onChange: changed => saveCode(exercise.id, changed,isExploration),
       onTestPassed: () => finishRun('passed',generation),
       onTestFailed: () => finishRun('failed',generation),
       getInstance: instance => { playgroundInstance = instance; editorReady = true;renderMissionEconomy(); }
@@ -344,20 +367,21 @@ function mountEditor() {
 }
 function selectExercise(index) {
   if(activeRun){showToast('Aguarde a validação atual antes de trocar de missão.');return;}
-  if (index > progress.next) return;
+  if (!exploreGame && index > progress.next) return;
   current = index;
   renderExercise();
 }
 function finishRun(outcome,generation) {
   if(!activeRun||activeRun.generation!==generation)return;
   const mission=exercises.find(e=>e.id===activeRun.id);
-  const result=FintechGame.settle(progress,mission,exercises,outcome==='passed'?'passed':outcome==='infrastructure'?'infrastructure':'failed');
+  const runState=activeRun.state, isExploration=activeRun.exploration;
+  const result=FintechGame.settle(runState,mission,isExploration?[mission]:exercises,outcome==='passed'?'passed':outcome==='infrastructure'?'infrastructure':'failed');
   clearTimeout(runTimer);activeRun=null;
-  try {persist();} catch {showToast('O navegador não conseguiu salvar. Mantenha esta página aberta.');}
+  if(!isExploration)try {persist();} catch {showToast('O navegador não conseguiu salvar. Mantenha esta página aberta.');}
   renderNav();renderMissionEconomy();
   if(outcome==='infrastructure') {
-    document.getElementById('result-title').textContent='Serviço indisponível · tentativa devolvida';
-    document.getElementById('result-count').textContent='Sem cobrança de tentativa';
+    document.getElementById('result-title').textContent='Serviço indisponível';
+    document.getElementById('result-count').textContent='Tente novamente';
     document.getElementById('actual-output').textContent='Não foi possível obter a execução. Tente novamente.';
     // Discard late callbacks from the request that could not be confirmed.
     mountEditor();
@@ -365,11 +389,11 @@ function finishRun(outcome,generation) {
   }
   markResult(outcome==='passed',outcome==='compile');
   if(outcome==='passed')celebrateFloatingSpace();
-  document.getElementById('next-button').disabled=!progress.completed.includes(mission.id)||current===exercises.length-1;
+  document.getElementById('next-button').disabled=(!isExploration&&!progress.completed.includes(mission.id))||current===exercises.length-1;
   document.getElementById('next-button').style.opacity=document.getElementById('next-button').disabled?'.48':'1';
   if(result.first) {
     if(current===exercises.length-1)document.getElementById('next-button').textContent='Torre completa';
-    showToast(`${current===exercises.length-1?'Torre completa':'Missão concluída'} · +${result.amount} créditos. ${current===exercises.length-1?'Você chegou ao nível 5 da torre.':current===3?'A sala alugada foi desbloqueada.':current===7?'O galpão foi desbloqueado.':current===19?'O Campus Ipê foi desbloqueado.':current===31?'A Torre Órbita foi desbloqueada.':'Seu percurso avançou.'}`);
+    showToast(isExploration?'Missão aprovada na exploração. Seu percurso real não mudou.':`${current===exercises.length-1?'Torre completa':'Missão concluída'}. ${current===exercises.length-1?'Você chegou ao nível 5 da torre.':current===3?'A sala alugada foi desbloqueada.':current===7?'O galpão foi desbloqueado.':current===19?'O Campus Ipê foi desbloqueado.':current===31?'A Torre Órbita foi desbloqueada.':'Seu percurso avançou.'}`);
   }
 }
 function markResult(passed,compile=false) {
@@ -399,15 +423,16 @@ function showToast(message) {
 function runSolution() {
   if(activeRun||constructionPreview!==null||!editorReady||!playgroundInstance?.execute)return;
   const mission=exercises[current];
-  if(playgroundInstance.getCode)saveCode(mission.id,playgroundInstance.getCode());
-  try {FintechGame.begin(progress,mission,exercises);persist();}
-  catch(error){if(progress.pending)FintechGame.settle(progress,mission,exercises,'infrastructure');showToast('Não foi possível registrar a tentativa. Confira o armazenamento do navegador.');return;}
+  const state=exploreGame || progress, isExploration=!!exploreGame;
+  if(playgroundInstance.getCode)saveCode(mission.id,playgroundInstance.getCode(),isExploration);
+  try {FintechGame.begin(state,mission,isExploration?[mission]:exercises);if(!isExploration)persist();}
+  catch(error){if(state.pending)FintechGame.settle(state,mission,isExploration?[mission]:exercises,'infrastructure');showToast('Não foi possível iniciar a validação. Confira o armazenamento do navegador.');return;}
   document.querySelector('#playground-mount .code-output')?.replaceChildren();
-  activeRun={id:mission.id,generation:editorGeneration,previousOutput:''};
+  activeRun={id:mission.id,generation:editorGeneration,previousOutput:'',state,exploration:isExploration};
   document.getElementById('result-panel').classList.add('visible');
   document.getElementById('result-title').textContent='Executando testes…';
   document.getElementById('result-dot').className='result-status-dot';
-  document.getElementById('result-count').textContent=`Tentativa ${progress.attempts[mission.id]}`;
+  document.getElementById('result-count').textContent='Aguardando resultado';
   document.getElementById('actual-output').textContent='Aguardando execução…';
   renderMissionEconomy();
   const generation=editorGeneration;
@@ -420,10 +445,10 @@ document.querySelector('.editor-panel').addEventListener('keydown',event=>{
   if((event.ctrlKey||event.metaKey)&&['F9','Enter','r','R'].includes(event.key)) {event.preventDefault();event.stopImmediatePropagation();runSolution();}
 },true);
 document.getElementById("previous-button").addEventListener("click", () => selectExercise(Math.max(0, current - 1)));
-document.getElementById("next-button").addEventListener("click", () => { if (progress.completed.includes(exercises[current].id) && current < exercises.length - 1) selectExercise(current + 1); });
+document.getElementById("next-button").addEventListener("click", () => { if ((exploreGame||progress.completed.includes(exercises[current].id)) && current < exercises.length - 1) selectExercise(current + 1); });
 document.getElementById("reset-button").addEventListener("click", () => {
   playgroundInstance = null;
-  const all = JSON.parse(localStorage.getItem(codeKey) || "{}"); delete all[exercises[current].id]; localStorage.setItem(codeKey, JSON.stringify(all)); mountEditor(); showToast("Código inicial restaurado.");
+  if(exploreGame)delete exploreCode[exercises[current].id];else {const all = JSON.parse(localStorage.getItem(codeKey) || "{}"); delete all[exercises[current].id]; localStorage.setItem(codeKey, JSON.stringify(all));} mountEditor(); showToast("Código inicial restaurado.");
 });
 function toggleExpanded(force) {
   const panel = document.querySelector('.editor-panel');

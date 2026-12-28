@@ -17,6 +17,15 @@
 .garage-toggle:focus-visible{outline:3px solid #edce68;outline-offset:-4px}
 /* Keep all 44 missions reachable inside the fixed-height sidebar. */
 .sidebar{overflow-y:auto;overscroll-behavior:contain}
+.lesson-list .phase-heading{display:flex;align-items:center;gap:9px;margin:22px 0 9px -13px;padding:11px 9px;border:1px solid #48565d;border-left:3px solid #73877d;border-radius:5px;background:#1a242c;color:#d4ddd4}
+.lesson-list .phase-heading:first-child{margin-top:8px}
+.phase-heading-number{display:grid;place-items:center;flex:0 0 31px;height:31px;border-radius:4px;background:#303e42;color:#c7d5c8;font:600 12px 'DM Mono',monospace}
+.phase-heading-copy{display:flex;min-width:0;flex-direction:column;gap:3px}
+.phase-heading-label{font:600 9px/1.2 'DM Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:#acbdb1}
+.phase-heading-copy strong{font:600 12px/1.3 'DM Sans',sans-serif}
+.lesson-list .phase-heading-active{border-color:#ad9759;border-left-color:#f3cf6b;background:#333326;color:#ffedb3}
+.phase-heading-active .phase-heading-number{background:#edce68;color:#24291f}
+.phase-heading-active .phase-heading-label{color:#e8ce83}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .mission-menu-toggle{display:none}
 @media(max-width:850px){

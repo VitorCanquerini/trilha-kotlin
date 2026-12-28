@@ -293,7 +293,11 @@ function revealCurrentMission() {
 function renderNav() {
   const list = document.getElementById("lesson-list");
   list.innerHTML = exercises.map((exercise, index) => {
-    const group=index===0?'<div class="sidebar-label">Fase 01 · Fundamentos</div>':index===4?'<div class="sidebar-label">Fase 02 · Listas e pagamentos</div>':index===8?'<div class="sidebar-label">Fase 03 · Operações da fintech</div>':index===20?'<div class="sidebar-label">Fase 04 · Campus Ipê</div>':index===32?'<div class="sidebar-label">Fase 05 · Torre Órbita</div>':'';
+    const phaseIndex=phases.findIndex(phase=>phase.start===index);
+    const phaseNames=['Fundamentos','Listas e pagamentos','Operações da fintech','Campus Ipê','Torre Órbita'];
+    const phase=phases[phaseIndex];
+    const active=phase && current>=phase.start && current<phase.end;
+    const group=phase ? `<div class="phase-heading ${active?'phase-heading-active':''}"><span class="phase-heading-number" aria-hidden="true">${String(phaseIndex+1).padStart(2,'0')}</span><span class="phase-heading-copy"><span class="phase-heading-label">Fase ${String(phaseIndex+1).padStart(2,'0')}${active?' · selecionada':''}</span><strong>${phaseNames[phaseIndex]}</strong></span></div>` : '';
     const complete = (exploreGame || progress).completed.includes(exercise.id);
     const locked = !exploreGame && index > progress.next;
     return group+`<button class="lesson-link ${index === current ? "current" : ""} ${complete ? "completed" : ""}" data-index="${index}" type="button" ${index === current ? 'aria-current="step"' : ''} ${locked ? "disabled" : ""}><span class="lesson-number" aria-hidden="true">${complete ? "✓" : String(index + 1).padStart(2, "0")}</span><span>${escapeHtml(exercise.title)}</span><span class="sr-only"> · missão ${index+1} de ${exercises.length}${complete?' · concluída':locked?' · bloqueada':''}</span></button>`;

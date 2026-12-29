@@ -1,5 +1,5 @@
 {
   "name": "trilha-kotlin",
   "private": true,
-  "scripts": { "start": "node server.mjs" }
+  "scripts": { "start": "node server.mjs", "start:test": "node server.mjs --test-mode" }
 }

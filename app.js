@@ -126,7 +126,8 @@ function renderConstruction() {
 
   document.getElementById('construction-mode').textContent = preview ? 'Demonstração · progresso separado' : exploreGame ? 'Exploração · progresso separado' : 'Construção ligada ao seu aprendizado';
 
-  document.getElementById('construction-exit').hidden = !preview;
+  const exitButton=document.getElementById('construction-exit');
+  if(exitButton)exitButton.hidden = !preview;
 
   document.querySelector('.territory-board').classList.toggle('preview-active',preview);
   document.querySelector('.delivery-id').textContent=preview?'Seu percurso real':'Entrega 01';
@@ -141,12 +142,10 @@ function renderConstruction() {
   document.getElementById('construction-group').textContent='Nível '+level+' de 5';
   document.getElementById('construction-addition').textContent=(insideGarage?'Interior':'Exterior')+(perLevel>1&&level<5?' · '+(count%perLevel)+'/'+perLevel+' missões para a próxima melhoria':'');
   document.getElementById('open-building').textContent=action;
-  document.getElementById('construction-next').textContent=preview?(state.completed.length===exercises.length?'Recomeçar teste':'Concluir missão de teste'):'Testar percurso';
-  document.getElementById('construction-next').disabled=!!exploreGame;
+  const testButton=document.getElementById('construction-next');
+  if(testButton){testButton.textContent=preview?(state.completed.length===exercises.length?'Recomeçar teste':'Concluir missão de teste'):'Testar percurso';testButton.disabled=!!exploreGame;}
   const exploreButton=document.getElementById('explore-toggle');
-  exploreButton.textContent=exploreGame?'Sair da exploração':'Explorar todas as fases';
-  exploreButton.setAttribute('aria-pressed',String(!!exploreGame));
-  exploreButton.disabled=preview||!!activeRun;
+  if(exploreButton){exploreButton.textContent=exploreGame?'Sair da exploração':'Explorar todas as fases';exploreButton.setAttribute('aria-pressed',String(!!exploreGame));exploreButton.disabled=preview||!!activeRun;}
   const track=document.getElementById('construction-timeline');
   track.innerHTML=Array.from({length:5},(_,i)=>'<span class="'+(i<level?'built':'')+(i===level-1?' active':'')+'"></span>').join('');
   track.setAttribute('aria-label','Nível '+level+' de 5');
@@ -181,7 +180,7 @@ function mountTerritory() {
   const construction = document.createElement('section');
   construction.className = 'construction-control';
   construction.setAttribute('aria-label', 'Evolução da garagem');
-  construction.innerHTML = `<div class="construction-copy" aria-live="polite"><p id="construction-mode"></p><div class="construction-title-row"><h2 id="construction-title"></h2><span id="construction-group"></span></div><p id="construction-description"></p></div><div class="construction-actions"><button id="explore-toggle" type="button" aria-pressed="false">Explorar todas as fases</button><button id="construction-next" type="button">Testar construção</button><button id="construction-exit" type="button" hidden>Voltar ao meu progresso</button></div>`;
+  construction.innerHTML = `<div class="construction-copy" aria-live="polite"><p id="construction-mode"></p><div class="construction-title-row"><h2 id="construction-title"></h2><span id="construction-group"></span></div><p id="construction-description"></p></div>${window.TRILHA_TEST_MODE === true ? '<div class="construction-actions"><button id="explore-toggle" type="button" aria-pressed="false">Explorar todas as fases</button><button id="construction-next" type="button">Testar construção</button><button id="construction-exit" type="button" hidden>Voltar ao meu progresso</button></div>' : ''}`;
   territory.querySelector('.territory-board').before(construction);
   const mapPanel = territory.querySelector('.map-panel');
 
@@ -200,8 +199,8 @@ function mountTerritory() {
   });
   timeline.querySelector('#open-building').addEventListener('click',toggleGarage);
   mapPanel.append(timeline);
-  construction.querySelector('#construction-next').addEventListener('click',advanceConstructionPreview);
-  construction.querySelector('#explore-toggle').addEventListener('click',()=>{
+  construction.querySelector('#construction-next')?.addEventListener('click',advanceConstructionPreview);
+  construction.querySelector('#explore-toggle')?.addEventListener('click',()=>{
     if(activeRun||constructionPreview!==null)return;
     if(playgroundInstance?.getCode && mountedExerciseId) saveCode(mountedExerciseId,playgroundInstance.getCode(),editorWasExploration);
     playgroundInstance=null;
@@ -212,7 +211,7 @@ function mountTerritory() {
     renderExercise();
     showToast(exploreGame?'Exploração ativa. As missões de teste não alteram seu percurso.':'De volta ao seu percurso.');
   });
-  construction.querySelector('#construction-exit').addEventListener('click',()=>{constructionPreview=null;demoGame=null;renderConstruction();});
+  construction.querySelector('#construction-exit')?.addEventListener('click',()=>{constructionPreview=null;demoGame=null;renderConstruction();});
   bench.before(territory);
   const heading = document.createElement('div'); heading.className = 'bench-heading';
   heading.innerHTML = '<h2>Bancada de desenvolvimento</h2><p>Fundamentos de lógica · Fácil</p>';

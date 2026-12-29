@@ -1,4 +1,4 @@
-# Trilha — Kotlin para entrevistas
+# Trilha — Kotlin
 
 Protótipo pessoal de uma trilha de programação em Kotlin. A proposta é praticar lógica e algoritmos em situações inspiradas em produtos financeiros, enquanto uma fintech evolui da garagem até a Torre Órbita.
 
@@ -14,6 +14,8 @@ npm start
 
 Acesse [http://127.0.0.1:8770/](http://127.0.0.1:8770/) e mantenha o terminal aberto. Para parar o servidor, pressione Ctrl+C no terminal.
 
+Para desenvolver e testar todas as fases, inicie separadamente com `npm run start:test` e acesse [http://127.0.0.1:8771/](http://127.0.0.1:8771/). Esse modo mostra os controles de exploração e simulação; `npm start` não os apresenta. As portas usam armazenamentos locais independentes, portanto o progresso de uma não aparece automaticamente na outra. O modo de teste é uma ferramenta local, não um mecanismo de segurança ou controle de acesso para uma publicação na internet.
+
 A página carrega o Kotlin Playground da JetBrains e precisa de internet para disponibilizar o editor e executar os testes. Se o editor não carregar ou o serviço estiver indisponível, confira a conexão e recarregue a página. Não há instalação de pacotes no projeto para iniciar o servidor.
 
 ## O que está disponível
@@ -28,7 +30,7 @@ A página carrega o Kotlin Playground da JetBrains e precisa de internet para di
 
 São 44 missões sequenciais, apresentadas como nível fácil na aplicação. Alguns padrões das fases finais exigem mais raciocínio; a classificação ainda não foi calibrada contra entrevistas reais. As missões têm explicação, enunciado, código inicial e casos de teste. O exemplo da explicação apresenta o conceito em outro contexto; a implementação do desafio fica com o estudante.
 
-No percurso normal, a primeira missão não concluída fica disponível e as posteriores permanecem bloqueadas. Missões concluídas podem ser revisitadas. Para experimentar qualquer fase, clique em **Explorar todas as fases**. Na exploração, escolha qualquer missão pela navegação, escreva código e execute seus testes. O código e as conclusões desse modo são temporários e separados do percurso real. Clique em **Sair da exploração** para voltar ao seu progresso. A barra lateral tem rolagem própria. Em telas menores, use **Missões** para abrir a navegação.
+No percurso normal, a primeira missão não concluída fica disponível e as posteriores permanecem bloqueadas. Missões concluídas podem ser revisitadas. No modo de teste (`npm run start:test`), clique em **Explorar todas as fases** para escolher qualquer missão, escrever código e executar seus testes. O código e as conclusões da exploração são temporários e separados do percurso daquela porta. Clique em **Sair da exploração** para voltar ao progresso. A barra lateral tem rolagem própria. Em telas menores, use **Missões** para abrir a navegação.
 
 ## Como praticar
 
@@ -45,7 +47,7 @@ O local acompanha o avanço da trilha. Clique na imagem ou no botão para altern
 
 A miniatura flutuante mostra o interior e o nível atuais ao rolar além do cenário. Uma comemoração aparece quando os testes passam. A preferência do sistema por movimento reduzido é respeitada.
 
-**Testar percurso** inicia uma simulação independente. Use **Concluir missão de teste** para percorrer as fases e **Voltar ao meu progresso** para retornar. A simulação não executa Kotlin e é descartada ao recarregar. A execução real fica desabilitada durante o teste.
+No modo de teste, **Testar percurso** inicia uma simulação independente. Use **Concluir missão de teste** para percorrer as fases e **Voltar ao meu progresso** para retornar. A simulação não executa Kotlin e é descartada ao recarregar. A execução real fica desabilitada durante o teste.
 
 As imagens dos interiores são fixas. Não há mudança individual de objetos em cada missão nos três últimos espaços. Ao concluir a última missão de uma fase anterior à Torre Órbita, a aplicação muda imediatamente para o endereço seguinte; o interior final do endereço anterior não fica disponível para revisão no percurso real.
 

@@ -117,9 +117,9 @@ function renderConstruction() {
   const local=phase.path, nome=phase.name;
   const action=insideGarage?'Ver exterior':'Entrar no espaço';
   map.setAttribute('aria-label',nome+', nível '+level);
-  map.innerHTML = `<button type="button" class="garage-toggle" aria-label="${action}"><img src="/${local}/${insideGarage?'nivel-'+level:'exterior'}.png" alt="${nome} · ${insideGarage?'interior nível '+level:'exterior'}"></button>`;
+  map.innerHTML = `<button type="button" class="garage-toggle" aria-label="${action}"><img src="${local}/${insideGarage?'nivel-'+level:'exterior'}.png" alt="${nome} · ${insideGarage?'interior nível '+level:'exterior'}"></button>`;
   const mini=document.getElementById('floating-space');
-  mini.querySelector('img').src=`/${local}/nivel-${level}.png`;
+  mini.querySelector('img').src=`${local}/nivel-${level}.png`;
   mini.querySelector('img').alt=nome+' · interior nível '+level;
   mini.querySelector('.floating-space-label').textContent=nome;
   mini.querySelector('.floating-space-level').textContent='Nível '+level;

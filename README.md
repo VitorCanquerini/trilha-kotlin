@@ -16,7 +16,7 @@ Acesse [http://127.0.0.1:8770/](http://127.0.0.1:8770/) e mantenha o terminal ab
 
 Para desenvolver e testar todas as fases, inicie separadamente com `npm run start:test` e acesse [http://127.0.0.1:8771/](http://127.0.0.1:8771/). Esse modo mostra os controles de exploração e simulação; `npm start` não os apresenta. As portas usam armazenamentos locais independentes, portanto o progresso de uma não aparece automaticamente na outra. O modo de teste é uma ferramenta local, não um mecanismo de segurança ou controle de acesso para uma publicação na internet.
 
-A página carrega o Kotlin Playground da JetBrains e precisa de internet para disponibilizar o editor e executar os testes. Se o editor não carregar ou o serviço estiver indisponível, confira a conexão e recarregue a página. Não há instalação de pacotes no projeto para iniciar o servidor.
+A página carrega o Kotlin Playground da JetBrains e precisa de internet para disponibilizar o editor e executar os testes. Se o editor não carregar ou o serviço estiver indisponível, confira a conexão e recarregue a página. Não há instalação de pacotes no projeto para iniciar o servidor. A versão estática também pode ser publicada pelo GitHub Pages a partir da raiz da branch `main`; ela usa sempre o modo normal.
 
 ## O que está disponível
 
